@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bike Game</title>
+    <script type="module" crossorigin src="./assets/main-BAjlbLNl.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/trainerConnect-B6ve3nlg.js">
+    <link rel="modulepreload" crossorigin href="./assets/simulated-CdZJi3k0.js">
+    <link rel="stylesheet" crossorigin href="./assets/trainerConnect-BOpJT7_g.css">
+  </head>
+  <body>
+    <main id="app">
+      <div id="stage">
+        <canvas id="view3d" class="big-view"></canvas>
+        <canvas id="map" class="mini-view"></canvas>
+        <div id="board" class="board"></div>
+        <div id="results" hidden></div>
+        <a class="link game-switch" href="./ride.html">Free ride on a real course →</a>
+      </div>
+      <aside id="hud">
+        <div class="conn">
+          <span id="badge" class="badge">Simulated power</span>
+          <button id="connect" type="button">Connect trainer</button>
+        </div>
+        <div id="connNote" class="note"></div>
+        <div id="hudBody"></div>
+      </aside>
+    </main>
+  </body>
+</html>

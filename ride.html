@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Free Ride</title>
+    <script type="module" crossorigin src="./assets/ride-zelgLJfQ.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/trainerConnect-B6ve3nlg.js">
+    <link rel="modulepreload" crossorigin href="./assets/simulated-CdZJi3k0.js">
+    <link rel="stylesheet" crossorigin href="./assets/trainerConnect-BOpJT7_g.css">
+  </head>
+  <body>
+    <main id="app">
+      <div id="stage">
+        <canvas id="view3d" class="big-view"></canvas>
+        <canvas id="minimap" class="ride-map"></canvas>
+        <canvas id="profile" class="ride-profile"></canvas>
+        <canvas id="history" class="ride-history"></canvas>
+        <div id="strip" class="strip"></div>
+        <div id="dash" class="dash">
+          <canvas id="dialPower" class="dial"></canvas>
+          <canvas id="dialHr" class="dial" hidden></canvas>
+          <canvas id="dialGrade" class="dial" hidden></canvas>
+          <div id="dashInfo" class="dash-info"></div>
+        </div>
+        <button id="hudToggle" class="hud-toggle" type="button" aria-label="Show the panel">⚙</button>
+        <button id="menuBtn" class="menu-btn" type="button" aria-label="Ride menu" hidden>☰</button>
+        <section id="rideMenu" class="ride-menu" hidden>
+          <button id="mPause" type="button" class="m-pause">Pause</button>
+          <div class="m-row"><b>Trainer feel</b> <span id="mFeelLabel"></span></div>
+          <input id="mFeel" type="range" min="0" max="100" step="5" />
+          <div class="m-row"><button type="button" data-feel="0">Flat</button> <button type="button" data-feel="50">50%</button> <button type="button" data-feel="100">Real</button></div>
+          <div id="mWorkout">
+            <div class="m-row"><b>Workout</b> <button id="mErg" type="button">ERG</button></div>
+            <div class="m-row">Intensity <span id="mBiasLabel"></span></div>
+            <input id="mBias" type="range" min="50" max="150" step="1" />
+          </div>
+          <div class="m-row"><b>Camera</b> <label><input id="mCorner" type="checkbox" /> look into corners</label></div>
+          <div id="mViews" class="m-views"></div>
+          <div class="m-row m-end"><button id="mFinish" type="button">Finish ride</button> <button id="mClose" type="button">Close</button></div>
+        </section>
+        <section id="setup" class="ride-card">
+          <h1>Free ride</h1>
+          <p class="note phone-only"><b>Connect your trainer and heart rate with ⚙ at the top right.</b></p>
+          <p class="note">Ride a real course on your trainer. Export one from Garmin Connect (a course, or a past ride: Export to GPX), Strava or ironplan, then open it here.</p>
+          <label class="drop" id="drop">
+            <span id="dropText">Open a course or a past ride (.gpx or .fit), or drop it here</span>
+            <input id="file" type="file" accept=".gpx,.fit,application/gpx+xml" />
+          </label>
+          <div id="samples" class="samples"></div>
+          <div id="courseInfo" class="note"></div>
+          <label class="field" id="ghostField" hidden><input id="ghostOn" type="checkbox" checked /> <span id="ghostLabel"></span></label>
+          <label class="field">Your weight <input id="weight" type="number" step="0.1" />
+            <select id="weightUnit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
+          <div id="weightNote" class="note"></div>
+          <details id="bodyBike" class="field">
+            <summary>Your height, FTP and heart rate</summary>
+            <label class="field">Height <input id="height" type="number" step="0.5" /> <span id="heightUnit">in</span></label>
+            <label class="field">FTP <input id="ftp" type="number" step="1" /> W</label>
+            <label class="field">Threshold heart rate <input id="lthr" type="number" step="1" /> bpm, or max <input id="maxHr" type="number" step="1" /> bpm</label>
+            <div id="ftpNote" class="note"></div>
+          </details>
+          <label class="field">Bike <select id="bikeSel"></select> <a href="#" id="bikeEditLink" class="link small">edit bikes</a></label>
+          <div id="bikeEdit" class="bike-edit" hidden>
+            <label class="field">Name <input id="bikeName" type="text" maxlength="40" /></label>
+            <label class="field">Weight <input id="bikeWeight" type="number" step="0.1" /> <span id="bikeUnit">lb</span> (with pedals)</label>
+            <label class="field">Tyres <select id="tyres"></select></label>
+            <label class="field">Position <select id="bikePos"></select></label>
+            <div class="tt-actions"><button id="bikeAdd" type="button">Add a bike</button> <button id="bikeDelete" type="button">Remove this bike</button></div>
+          </div>
+          <label class="field">Trainer feel <input id="feelRange" type="range" min="0" max="100" step="5" value="100" /> <span id="feelLabel"></span></label>
+          <label class="field">Workout <select id="workoutSel"><option value="">No workout: free ride</option></select>
+            <span class="link small"><label>or open a .zwo <input id="zwoFile" type="file" accept=".zwo" class="zwo-input" /></label></span></label>
+          <div id="workoutNote" class="note"></div>
+          <label class="field"><input id="snapOn" type="checkbox" checked /> Ride on the OpenStreetMap road (centre of your lane)</label>
+          <div id="snapNote" class="note"></div>
+          <label class="field" id="terrainField" hidden>Ground <select id="groundSel"></select> <a href="#" id="changeKey" class="link">change Cesium key</a></label>
+          <section id="cesiumSetup" class="cesium" hidden>
+            <b>Real terrain and aerial photos need a free Cesium key</b> (about two minutes, once):
+            <ol>
+              <li>Make a free account at <a class="link" href="https://ion.cesium.com/signup" target="_blank" rel="noopener">ion.cesium.com/signup</a> (the free Community plan, for personal use).</li>
+              <li>In Cesium, open <b>Access Tokens</b> in the top menu and copy the <b>Default</b> token (a long line with two dots in it).</li>
+              <li>Paste it here: <input id="cesiumToken" type="text" placeholder="eyJ…" autocomplete="off" spellcheck="false" /> <button id="cesiumSave" type="button">Check and save</button></li>
+            </ol>
+            <div id="cesiumNote" class="note">It stays in this browser only. Without it you ride with made-up hills.</div>
+          </section>
+          <div id="loadInfo" class="note load"></div>
+          <div class="tt-actions">
+            <button id="start" type="button" disabled>Open a course first</button>
+            <a class="link" href="./game.html">Team game instead →</a>
+          </div>
+        </section>
+        <section id="results" class="ride-card" hidden></section>
+        <div id="credits" class="credits" hidden></div>
+      </div>
+      <aside id="hud">
+        <div class="conn">
+          <span id="badge" class="badge">Simulated power</span>
+          <button id="connect" type="button">Connect trainer</button>
+        </div>
+        <div id="connNote" class="note"></div>
+        <a href="#" id="connectAll" class="link small">Trainer not listed? Show all devices</a>
+        <div class="conn"><span></span><button id="hrConnect" type="button">Connect heart rate</button></div>
+        <div id="hrNote" class="note"></div>
+        <div id="hudBody"></div>
+        <div id="ergBox" class="erg-box">
+          <button id="ergToggle" type="button">ERG off</button>
+          <label class="field">Hold <input id="holdW" type="number" step="5" placeholder="W" /> W</label>
+          <label class="field">or hold <input id="holdHr" type="number" step="1" placeholder="bpm" /> bpm</label>
+          <div id="ergNote" class="note"></div>
+        </div>
+        <div class="tt-actions"><button id="finish" type="button" hidden>Finish ride</button></div>
+      </aside>
+    </main>
+  </body>
+</html>
